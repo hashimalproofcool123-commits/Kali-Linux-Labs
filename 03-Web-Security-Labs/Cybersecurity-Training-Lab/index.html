@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cybersecurity Training Lab</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #101820;
+            color: white;
+            text-align: center;
+            padding: 60px;
+        }
+        .box {
+            background: #263746;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 400px;
+            margin: auto;
+        }
+        input, button {
+            padding: 12px;
+            margin: 8px;
+            width: 85%;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Cybersecurity Lab</h1>
+        <p>Educational HTTP Request Demo</p>
+
+        <form id="demoForm">
+            <input type="text" placeholder="Enter a test username">
+            <button type="submit">Submit Demo</button>
+        </form>
+
+        <p id="result"></p>
+    </div>
+
+    <script>
+        document.getElementById("demoForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+            document.getElementById("result").textContent =
+                "Demo successful! No credentials were collected.";
+        });
+    </script>
+</body>
+</html>
