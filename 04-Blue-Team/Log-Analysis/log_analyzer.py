@@ -1,9 +1,12 @@
 import re
 from urllib.parse import unquote
 from collections import Counter
+from datetime import datetime 
 
-LOG_FILE = "test-logs.txt"
-
+LOG_FILE = "brute-force-test.txt"
+REQUEST_THRESHOLD = 10
+FAILED_LOGIN_THRESHOLD = 5
+TIME_WINDOW_SECONDS = 60
 suspicious_patterns = {
     "SQL Injection": [
         r"union\s+select",
@@ -22,6 +25,10 @@ with open(LOG_FILE, "r") as file:
 
 ip_addresses = Counter()
 threat_counts = Counter()
+status_codes = Counter()
+http_errors = Counter()
+failed_logins = Counter()
+failed_login_times = {}
 alerts = []
 
 print("===== BLUE TEAM LOG ANALYZER =====")
@@ -29,12 +36,36 @@ print(f"Total log lines: {len(logs)}")
 
 for line in logs:
     decoded_line = unquote(line)
+    status_match = re.search(r'"[A-Z]+\s+[^"]+"\s+(\d{3})', line)
+
+    if status_match:
+        status_code = status_match.group(1)
+        status_codes[status_code] += 1
+    if status_code.startswith(("4", "5")):
+        http_errors[status_code] += 1
 
     ip_match = re.match(r"^(\S+)", line)
 
     if ip_match:
         ip = ip_match.group(1)
         ip_addresses[ip] += 1
+    if re.search(r'POST\s+/login', line, re.IGNORECASE):
+          if re.search(r'\s(401|403)\s', line):
+              failed_logins[ip] += 1
+
+              timestamp_match = re.search(r'\[([^\]]+)\]', line)
+
+              if timestamp_match:
+                  try:
+                      timestamp = datetime.strptime(
+                          timestamp_match.group(1),
+                          "%d/%b/%Y:%H:%M:%S %z"
+                      )
+
+                      failed_login_times.setdefault(ip, []).append(timestamp)
+
+                  except ValueError:
+                      pass
 
     for attack_type, patterns in suspicious_patterns.items():
         for pattern in patterns:
@@ -51,7 +82,44 @@ print("\n===== IP ANALYSIS =====")
 
 for ip, count in ip_addresses.items():
     print(f"{ip}: {count} requests")
+print("\n===== SUSPICIOUS IP DETECTION =====")
 
+suspicious_ips = []
+
+for ip, count in ip_addresses.items():
+    if count > REQUEST_THRESHOLD:
+        suspicious_ips.append(ip)
+        print(f"[WARNING] {ip} generated {count} requests")
+    else:
+        print(f"[INFO] {ip} generated {count} requests")
+print("\n===== TIME-BASED BRUTE FORCE DETECTION =====")
+
+brute_force_ips = []
+
+for ip, timestamps in failed_login_times.items():
+    timestamps.sort()
+
+    for i in range(len(timestamps)):
+        window_attempts = [
+            t for t in timestamps
+            if 0 <= (t - timestamps[i]).total_seconds() <= TIME_WINDOW_SECONDS
+        ]
+
+        if len(window_attempts) >= FAILED_LOGIN_THRESHOLD:
+            brute_force_ips.append(ip)
+            print(
+                f"[WARNING] Possible Brute Force Activity "
+                f"from {ip}: {len(window_attempts)} attempts "
+                f"within {TIME_WINDOW_SECONDS} seconds"
+            )
+            break
+
+if not brute_force_ips:
+    print("No time-based Brute Force activity detected.")
+print("\n===== HTTP STATUS CODE ANALYSIS =====")
+
+for code, count in status_codes.items():
+    print(f"HTTP {code}: {count} requests")
 print("\n===== THREAT DETECTION =====")
 
 for attack_type, ip, line in alerts:
@@ -75,6 +143,44 @@ with open("security_report.txt", "w") as report:
     for ip, count in ip_addresses.items():
         report.write(f"{ip}: {count} requests\n")
 
+    report.write("\n===== SUSPICIOUS IP DETECTION =====\n")
+
+    if suspicious_ips:
+        for ip in suspicious_ips:
+            report.write(
+                f"[WARNING] {ip} generated "
+                f"{ip_addresses[ip]} requests\n"
+            )
+    else:
+        report.write("No suspicious IPs detected.\n")
+
+    report.write("\n===== TIME-BASED BRUTE FORCE DETECTION =====\n")
+
+    if brute_force_ips:
+        for ip in brute_force_ips:
+            report.write(
+                f"[WARNING] Possible Brute Force Activity "
+                f"from {ip}: {FAILED_LOGIN_THRESHOLD} or more attempts "
+                f"within {TIME_WINDOW_SECONDS} seconds\n"
+            )
+    else:
+        report.write("No time-based Brute Force activity detected.\n")
+
+    report.write("\n===== HTTP STATUS CODES =====\n")
+
+    for code, count in status_codes.items():
+        report.write(f"HTTP {code}: {count} requests\n")
+
+    report.write("\n===== HTTP ERROR DETECTION =====\n")
+
+    if http_errors:
+        for code, count in http_errors.items():
+            report.write(
+                f"[WARNING] HTTP {code}: {count} errors\n"
+            )
+    else:
+        report.write("No HTTP errors detected.\n")
+
     report.write("\n===== THREAT SUMMARY =====\n")
 
     report.write(
@@ -91,8 +197,11 @@ with open("security_report.txt", "w") as report:
 
     report.write("\n===== DETECTED ALERTS =====\n")
 
-    for attack_type, ip, line in alerts:
-        report.write(f"\n[ALERT] {attack_type} from {ip}\n")
-        report.write(line + "\n")
+    if alerts:
+        for attack_type, ip, line in alerts:
+            report.write(f"\n[ALERT] {attack_type} from {ip}\n")
+            report.write(line + "\n")
+    else:
+        report.write("No SQL Injection or XSS patterns detected.\n")
 
 print("\nSecurity report saved: security_report.txt")

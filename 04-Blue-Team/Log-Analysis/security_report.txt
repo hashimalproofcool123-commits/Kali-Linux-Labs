@@ -1,19 +1,30 @@
 ===== BLUE TEAM SECURITY REPORT =====
 
-Total log lines: 5
+Total log lines: 6
 
 ===== IP ANALYSIS =====
-172.18.0.1: 3 requests
+192.168.1.100: 5 requests
+192.168.1.200: 1 requests
+
+===== SUSPICIOUS IP DETECTION =====
+No suspicious IPs detected.
+
+===== TIME-BASED BRUTE FORCE DETECTION =====
+[WARNING] Possible Brute Force Activity from 192.168.1.100: 5 or more attempts within 60 seconds
+
+===== HTTP STATUS CODES =====
+HTTP 401: 4 requests
+HTTP 403: 1 requests
+HTTP 200: 1 requests
+
+===== HTTP ERROR DETECTION =====
+[WARNING] HTTP 401: 4 errors
+[WARNING] HTTP 403: 1 errors
 
 ===== THREAT SUMMARY =====
-SQL Injection alerts: 1
-XSS alerts: 1
-Total suspicious requests: 2
+SQL Injection alerts: 0
+XSS alerts: 0
+Total suspicious requests: 0
 
 ===== DETECTED ALERTS =====
-
-[ALERT] XSS from 172.18.0.1
-172.18.0.1 - - [01/Dec/2026:10:01:00 +0000] "GET /search?q=<script>alert(1)</script> HTTP/1.1" 200 600 "-" "Mozilla/5.0"
-
-[ALERT] SQL Injection from 172.18.0.1
-172.18.0.1 - - [01/Dec/2026:10:02:00 +0000] "GET /search?q=UNION%20SELECT HTTP/1.1" 200 700 "-" "Mozilla/5.0"
+No SQL Injection or XSS patterns detected.
