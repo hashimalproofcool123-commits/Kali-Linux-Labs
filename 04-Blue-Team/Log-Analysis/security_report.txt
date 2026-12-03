@@ -12,6 +12,9 @@ No suspicious IPs detected.
 ===== TIME-BASED BRUTE FORCE DETECTION =====
 [WARNING] Possible Brute Force Activity from 192.168.1.100: 5 or more attempts within 60 seconds
 
+===== IP BLOCKING SIMULATION =====
+[SIMULATION] IP 192.168.1.100 would be blocked due to Brute Force activity.
+
 ===== HTTP STATUS CODES =====
 HTTP 401: 4 requests
 HTTP 403: 1 requests

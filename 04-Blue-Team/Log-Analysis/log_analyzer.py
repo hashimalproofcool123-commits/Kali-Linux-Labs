@@ -116,6 +116,16 @@ for ip, timestamps in failed_login_times.items():
 
 if not brute_force_ips:
     print("No time-based Brute Force activity detected.")
+    print("\n===== IP BLOCKING SIMULATION =====")
+
+if brute_force_ips:
+    for ip in brute_force_ips:
+        print(
+            f"[SIMULATION] IP {ip} "
+            f"would be blocked due to Brute Force activity."
+        )
+else:
+    print("No IPs selected for blocking.")
 print("\n===== HTTP STATUS CODE ANALYSIS =====")
 
 for code, count in status_codes.items():
@@ -165,7 +175,16 @@ with open("security_report.txt", "w") as report:
             )
     else:
         report.write("No time-based Brute Force activity detected.\n")
+    report.write("\n===== IP BLOCKING SIMULATION =====\n")
 
+    if brute_force_ips:
+        for ip in brute_force_ips:
+            report.write(
+                f"[SIMULATION] IP {ip} would be blocked "
+                f"due to Brute Force activity.\n"
+            )
+    else:
+        report.write("No IPs selected for blocking.\n")
     report.write("\n===== HTTP STATUS CODES =====\n")
 
     for code, count in status_codes.items():
