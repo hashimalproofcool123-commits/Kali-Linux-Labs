@@ -1,0 +1,4 @@
+192.168.1.50 - - [03/Dec/2026:10:00:00 +0000] "GET /search?q=UNION%20SELECT%20username%20FROM%20users HTTP/1.1" 200 500 "-" "Mozilla/5.0"
+
+192.168.1.51 - - [03/Dec/2026:10:01:00 +0000] "GET /search?q=%3Cscript%3Ealert(1)%3C/script%3E HTTP/1.1" 200 500 "-" "Mozilla/5.0"
+192.168.1.52 - - [03/Dec/2026:10:02:00 +0000] "GET /about HTTP/1.1" 200 300 "-" "Mozilla/5.0"

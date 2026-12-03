@@ -1,75 +1,112 @@
-Blue Team Log Analyzer
+# Blue Team Log Analyzer
 
-Project Overview
+## Project Overview
 
-A beginner-friendly Python tool for analyzing Apache web server logs and detecting suspicious activity.
+A Python-based Blue Team security tool that analyzes Apache web server logs, detects suspicious activity, identifies potential attacks, and generates security reports.
 
-This project is part of my Blue Team and Cybersecurity Analyst learning journey.
+This project is part of my practical Cybersecurity Analyst and Blue Team learning journey.
 
-Features
+## Features
 
-* Analyze web server log files.
-* Extract and count IP addresses.
-* Detect suspicious SQL Injection patterns.
-* Detect suspicious XSS patterns.
-* Generate an automatic security report.
-* Display threat statistics.
+- IP Address Analysis
+- Suspicious IP Detection
+- SQL Injection Pattern Detection
+- Cross-Site Scripting (XSS) Detection
+- HTTP Status Code Analysis
+- HTTP Error Detection (4xx and 5xx)
+- Brute Force Detection
+- Time-Based Brute Force Detection
+- IP Blocking Simulation
+- Security Severity Classification (HIGH, MEDIUM, LOW)
+- Automatic Security Report Generation
 
-Technologies Used
+## Severity Classification
 
-* Kali Linux
-* Python 3
-* Regular Expressions (Regex)
-* Docker
-* DVWA (Damn Vulnerable Web Application)
+The tool assigns severity levels to detected events:
 
-Project Structure
+| Severity | Examples |
+|---|---|
+| HIGH | SQL Injection, XSS, Brute Force |
+| MEDIUM | Suspicious IP, HTTP Errors |
+| LOW | Normal Activity |
 
+These are educational classification rules, not production-grade risk assessments.
+
+## Technologies Used
+
+- Kali Linux
+- Python 3
+- Regular Expressions (Regex)
+- Docker
+- DVWA (Damn Vulnerable Web Application)
+- Git and GitHub
+
+## Project Structure
+
+```text
 Log-Analysis/
+├── log_analyzer.py
 ├── apache-dvwa.log
 ├── test-logs.txt
-├── log_analyzer.py
+├── suspicious-test.txt
+├── http-errors-test.txt
+├── brute-force-test.txt
+├── severity-test.txt
 ├── security_report.txt
 └── README.md
+```
 
-How to Run
+## How to Run
 
 1. Open the project directory.
-2. Run:
+2. Configure the log file in `log_analyzer.py`.
+3. Run:
 
+```bash
 python3 log_analyzer.py
+```
 
-3. View the generated report:
+4. View the generated report:
 
+```bash
 cat security_report.txt
+```
 
-Detection Examples
+## Detection Examples
 
-The tool checks for suspicious patterns such as:
+The tool looks for suspicious patterns such as:
 
-* SQL Injection: UNION SELECT
-* XSS: <script>
+- SQL Injection: `UNION SELECT`
+- XSS: `<script>`
+- Brute Force: Multiple failed login attempts within a defined time window.
+- Suspicious IP: An IP address exceeding the configured request threshold.
 
-Sample Results
+## IP Blocking Simulation
 
-* Total log lines: 5
-* SQL Injection alerts: 1
-* XSS alerts: 1
-* Total suspicious requests: 2
+The tool identifies IP addresses associated with potential Brute Force activity and displays a simulated blocking recommendation.
 
-Important Notes
+**Note:** No actual firewall rules or IP blocking actions are performed.
 
-This is an educational detection tool based on regular expressions.
+## Important Notes
 
-Alerts indicate suspicious patterns, not confirmed attacks. The tool may produce false positives and does not detect every attack. Testing is performed using local lab data.
+This is an educational security monitoring project based on local test logs and regular expressions.
 
-Author
+Alerts indicate suspicious patterns, not confirmed attacks. The tool may produce false positives and does not detect every attack.
+
+HTTP errors and severity levels are simplified educational indicators.
+
+All testing is performed in a controlled local lab environment.
+
+## Author
 
 Hashim
 
-Learning Objectives
+## Learning Objectives
 
-* Blue Team fundamentals
-* Web server log analysis
-* Basic threat detection
-* Security reporting
+- Blue Team Fundamentals
+- Security Monitoring
+- Apache Log Analysis
+- Threat Detection
+- Brute Force Detection
+- Incident Analysis
+- Security Reporting

@@ -25,9 +25,15 @@ HTTP 200: 1 requests
 [WARNING] HTTP 403: 1 errors
 
 ===== THREAT SUMMARY =====
+Total Normal Activity: 1
 SQL Injection alerts: 0
 XSS alerts: 0
-Total suspicious requests: 0
+Total security alerts: 1
+
+===== SEVERITY CLASSIFICATION =====
+HIGH: 1
+MEDIUM: 5
+LOW: 1
 
 ===== DETECTED ALERTS =====
 No SQL Injection or XSS patterns detected.

@@ -1,7 +1,7 @@
 import re
 from urllib.parse import unquote
 from collections import Counter
-from datetime import datetime 
+from datetime import datetime
 
 LOG_FILE = "brute-force-test.txt"
 REQUEST_THRESHOLD = 10
@@ -30,6 +30,20 @@ http_errors = Counter()
 failed_logins = Counter()
 failed_login_times = {}
 alerts = []
+normal_activity_count = 0
+severity_counts = Counter({
+    "HIGH": 0,
+    "MEDIUM": 0,
+    "LOW": 0
+})
+SEVERITY_LEVELS = {
+    "SQL Injection": "HIGH",
+    "XSS": "HIGH",
+    "Brute Force": "HIGH",
+    "Suspicious IP": "MEDIUM",
+    "HTTP Error": "MEDIUM",
+    "Normal Activity": "LOW"
+}
 
 print("===== BLUE TEAM LOG ANALYZER =====")
 print(f"Total log lines: {len(logs)}")
@@ -41,8 +55,9 @@ for line in logs:
     if status_match:
         status_code = status_match.group(1)
         status_codes[status_code] += 1
-    if status_code.startswith(("4", "5")):
-        http_errors[status_code] += 1
+        if status_code.startswith(("4", "5")):
+            http_errors[status_code] += 1
+            severity_counts[SEVERITY_LEVELS["HTTP Error"]] += 1
 
     ip_match = re.match(r"^(\S+)", line)
 
@@ -67,16 +82,18 @@ for line in logs:
                   except ValueError:
                       pass
 
+    detected_threat = False
+
     for attack_type, patterns in suspicious_patterns.items():
         for pattern in patterns:
             if re.search(pattern, decoded_line, re.IGNORECASE):
                 threat_counts[attack_type] += 1
+                severity_counts[SEVERITY_LEVELS[attack_type]] += 1
                 alerts.append((attack_type, ip, line.strip()))
+                detected_threat = True
                 break
-        else:
-            continue
-
-        break
+        if detected_threat:
+            break
 
 print("\n===== IP ANALYSIS =====")
 
@@ -89,9 +106,33 @@ suspicious_ips = []
 for ip, count in ip_addresses.items():
     if count > REQUEST_THRESHOLD:
         suspicious_ips.append(ip)
+        severity_counts[SEVERITY_LEVELS["Suspicious IP"]] += 1
         print(f"[WARNING] {ip} generated {count} requests")
     else:
         print(f"[INFO] {ip} generated {count} requests")
+print("\n===== NORMAL ACTIVITY ANALYSIS =====")
+
+for line in logs:
+    ip_match = re.search(r'^(\S+)', line)
+    status_match = re.search(r'"\s+(\d{3})\s+', line)
+
+    if not ip_match:
+        continue
+
+    ip = ip_match.group(1)
+    status_code = status_match.group(1) if status_match else ""
+
+    if ip in suspicious_ips:
+        continue
+
+    if status_code.startswith(("4", "5")):
+        continue
+
+    if re.search(r'POST\s+/login', line, re.IGNORECASE) and re.search(r'\s(401|403)\s', line):
+        continue
+
+    normal_activity_count += 1
+    severity_counts["LOW"] += 1
 print("\n===== TIME-BASED BRUTE FORCE DETECTION =====")
 
 brute_force_ips = []
@@ -107,6 +148,7 @@ for ip, timestamps in failed_login_times.items():
 
         if len(window_attempts) >= FAILED_LOGIN_THRESHOLD:
             brute_force_ips.append(ip)
+            severity_counts[SEVERITY_LEVELS["Brute Force"]] += 1
             print(
                 f"[WARNING] Possible Brute Force Activity "
                 f"from {ip}: {len(window_attempts)} attempts "
@@ -136,10 +178,16 @@ for attack_type, ip, line in alerts:
     print(f"[ALERT] {attack_type} detected from {ip}")
     print(line)
 
+print("\n===== SEVERITY CLASSIFICATION =====")
+for level in ("HIGH", "MEDIUM", "LOW"):
+    print(f"{level}: {severity_counts[level]}")
+
 print("\n===== SECURITY SUMMARY =====")
 print(f"Total SQL Injection alerts: {threat_counts['SQL Injection']}")
 print(f"Total XSS alerts: {threat_counts['XSS']}")
-print(f"Total suspicious requests: {len(alerts)}")
+total_security_alerts = len(alerts) + len(brute_force_ips)
+print(f"Total security alerts: {total_security_alerts}")
+print(f"Total Normal Activity: {normal_activity_count}")
 # Generate Security Report
 
 with open("security_report.txt", "w") as report:
@@ -201,6 +249,7 @@ with open("security_report.txt", "w") as report:
         report.write("No HTTP errors detected.\n")
 
     report.write("\n===== THREAT SUMMARY =====\n")
+    report.write(f"Total Normal Activity: {normal_activity_count}\n")
 
     report.write(
         f"SQL Injection alerts: {threat_counts['SQL Injection']}\n"
@@ -210,9 +259,16 @@ with open("security_report.txt", "w") as report:
         f"XSS alerts: {threat_counts['XSS']}\n"
     )
 
+    total_security_alerts = len(alerts) + len(brute_force_ips)
+
     report.write(
-        f"Total suspicious requests: {len(alerts)}\n"
+        f"Total security alerts: {total_security_alerts}\n"
     )
+
+    report.write("\n===== SEVERITY CLASSIFICATION =====\n")
+
+    for level in ("HIGH", "MEDIUM", "LOW"):
+        report.write(f"{level}: {severity_counts[level]}\n")
 
     report.write("\n===== DETECTED ALERTS =====\n")
 
