@@ -3,7 +3,7 @@ from urllib.parse import unquote
 from collections import Counter
 from datetime import datetime
 
-LOG_FILE = "brute-force-test.txt"
+LOG_FILE = "apache-dvwa.log"
 REQUEST_THRESHOLD = 10
 FAILED_LOGIN_THRESHOLD = 5
 TIME_WINDOW_SECONDS = 60
@@ -43,6 +43,17 @@ SEVERITY_LEVELS = {
     "Suspicious IP": "MEDIUM",
     "HTTP Error": "MEDIUM",
     "Normal Activity": "LOW"
+}
+
+MITRE_MAPPING = {
+    "SQL Injection": {
+        "id": "T1190",
+        "name": "Exploit Public-Facing Application"
+    },
+    "Brute Force": {
+        "id": "T1110",
+        "name": "Brute Force"
+    }
 }
 
 print("===== BLUE TEAM LOG ANALYZER =====")
@@ -90,6 +101,13 @@ for line in logs:
                 threat_counts[attack_type] += 1
                 severity_counts[SEVERITY_LEVELS[attack_type]] += 1
                 alerts.append((attack_type, ip, line.strip()))
+
+                mitre = MITRE_MAPPING.get(attack_type)
+                if mitre:
+                    print(
+                        f"[MITRE Reference] {mitre['id']} - {mitre['name']}"
+                    )
+
                 detected_threat = True
                 break
         if detected_threat:
@@ -122,6 +140,17 @@ for line in logs:
     ip = ip_match.group(1)
     status_code = status_match.group(1) if status_match else ""
 
+    decoded_line = unquote(line)
+
+    is_attack = any(
+        re.search(pattern, decoded_line, re.IGNORECASE)
+        for patterns in suspicious_patterns.values()
+        for pattern in patterns
+    )
+
+    if is_attack:
+        continue
+
     if ip in suspicious_ips:
         continue
 
@@ -149,6 +178,12 @@ for ip, timestamps in failed_login_times.items():
         if len(window_attempts) >= FAILED_LOGIN_THRESHOLD:
             brute_force_ips.append(ip)
             severity_counts[SEVERITY_LEVELS["Brute Force"]] += 1
+
+            mitre = MITRE_MAPPING.get("Brute Force")
+            if mitre:
+                print(
+                    f"[MITRE Reference] {mitre['id']} - {mitre['name']}"
+                )
             print(
                 f"[WARNING] Possible Brute Force Activity "
                 f"from {ip}: {len(window_attempts)} attempts "
@@ -221,6 +256,12 @@ with open("security_report.txt", "w") as report:
                 f"from {ip}: {FAILED_LOGIN_THRESHOLD} or more attempts "
                 f"within {TIME_WINDOW_SECONDS} seconds\n"
             )
+
+            mitre = MITRE_MAPPING.get("Brute Force")
+            if mitre:
+                report.write(
+                    f"[MITRE Reference] {mitre['id']} - {mitre['name']}\n"
+                )
     else:
         report.write("No time-based Brute Force activity detected.\n")
     report.write("\n===== IP BLOCKING SIMULATION =====\n")
@@ -275,6 +316,19 @@ with open("security_report.txt", "w") as report:
     if alerts:
         for attack_type, ip, line in alerts:
             report.write(f"\n[ALERT] {attack_type} from {ip}\n")
+
+            mitre = MITRE_MAPPING.get(attack_type)
+            if mitre:
+                report.write(
+                    f"[MITRE Reference] {mitre['id']} - {mitre['name']}\n"
+                )
+
+            if attack_type == "SQL Injection":
+                report.write(
+                    "Note: T1190 applies only when the context involves "
+                    "exploitation of a public-facing application.\n"
+                )
+
             report.write(line + "\n")
     else:
         report.write("No SQL Injection or XSS patterns detected.\n")

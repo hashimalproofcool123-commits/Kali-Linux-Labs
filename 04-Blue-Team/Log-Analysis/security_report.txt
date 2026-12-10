@@ -1,39 +1,36 @@
 ===== BLUE TEAM SECURITY REPORT =====
 
-Total log lines: 6
+Total log lines: 9
 
 ===== IP ANALYSIS =====
-192.168.1.100: 5 requests
-192.168.1.200: 1 requests
+172.18.0.1: 9 requests
 
 ===== SUSPICIOUS IP DETECTION =====
 No suspicious IPs detected.
 
 ===== TIME-BASED BRUTE FORCE DETECTION =====
-[WARNING] Possible Brute Force Activity from 192.168.1.100: 5 or more attempts within 60 seconds
+No time-based Brute Force activity detected.
 
 ===== IP BLOCKING SIMULATION =====
-[SIMULATION] IP 192.168.1.100 would be blocked due to Brute Force activity.
+No IPs selected for blocking.
 
 ===== HTTP STATUS CODES =====
-HTTP 401: 4 requests
-HTTP 403: 1 requests
-HTTP 200: 1 requests
+HTTP 302: 4 requests
+HTTP 200: 5 requests
 
 ===== HTTP ERROR DETECTION =====
-[WARNING] HTTP 401: 4 errors
-[WARNING] HTTP 403: 1 errors
+No HTTP errors detected.
 
 ===== THREAT SUMMARY =====
-Total Normal Activity: 1
+Total Normal Activity: 9
 SQL Injection alerts: 0
 XSS alerts: 0
-Total security alerts: 1
+Total security alerts: 0
 
 ===== SEVERITY CLASSIFICATION =====
-HIGH: 1
-MEDIUM: 5
-LOW: 1
+HIGH: 0
+MEDIUM: 0
+LOW: 9
 
 ===== DETECTED ALERTS =====
 No SQL Injection or XSS patterns detected.

@@ -81,6 +81,23 @@ The tool looks for suspicious patterns such as:
 - Brute Force: Multiple failed login attempts within a defined time window.
 - Suspicious IP: An IP address exceeding the configured request threshold.
 
+## MITRE ATT&CK Mapping
+
+The tool includes educational MITRE ATT&CK references for selected detections:
+
+| Detection | MITRE ATT&CK ID | Technique |
+|---|---|---|
+| SQL Injection | T1190 | Exploit Public-Facing Application |
+| Brute Force | T1110 | Brute Force |
+| XSS | Not assigned | Detected without a direct mapping in this tool |
+
+**Important Notes:**
+
+- T1190 is a contextual reference and applies only when the activity involves exploitation of a public-facing application.
+- T1110 is used as a reference for Brute Force activity.
+- MITRE references are educational heuristic mappings, not definitive attack attribution.
+- Detected patterns do not prove that an attack was successful.
+
 ## IP Blocking Simulation
 
 The tool identifies IP addresses associated with potential Brute Force activity and displays a simulated blocking recommendation.
