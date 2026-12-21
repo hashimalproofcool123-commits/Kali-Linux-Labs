@@ -1,0 +1,60 @@
+NMAP NETWORK SCANNING LAB
+=========================
+
+Target: 127.0.0.1
+Operating System: Kali Linux
+Tool: Nmap 7.991
+
+1. Basic Scan
+Command:
+nmap 127.0.0.1
+
+Result:
+Host is up.
+1000 TCP ports scanned.
+1000 closed TCP ports.
+
+2. Full TCP Port Scan
+Command:
+nmap -p- 127.0.0.1
+
+Result:
+Host is up.
+
+PORT       STATE   SERVICE
+4280/tcp   open    vrml-multi-use
+40137/tcp  open    unknown
+
+3. Service Version Detection
+Command:
+nmap -sV -p 4280,40137 127.0.0.1
+
+Result:
+4280/tcp   open    vrml-multi-use?
+40137/tcp  open    http? Golang net/http server
+
+4. Process Investigation
+
+Command:
+sudo ss -lntp
+
+Result:
+Port 4280  -> docker-proxy
+Port 40137 -> containerd
+
+Command:
+ps -fp 716
+
+Result:
+Process: /usr/bin/containerd
+PID: 716
+
+Command:
+sudo lsof -Pan -p 716 -iTCP:40137
+
+Result:
+127.0.0.1:40137 (LISTEN)
+
+Conclusion:
+Nmap identified two open TCP ports on localhost.
+Additional Linux tools helped identify the listening processes.
